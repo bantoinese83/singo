@@ -1,0 +1,5 @@
+{
+  "name": "BeatBingo - The Ultimate Music Bingo App",
+  "description": "A high-end music bingo application that generates interactive digital cards and printable PDFs from Spotify playlists or AI-generated themes.",
+  "requestFramePermissions": []
+}

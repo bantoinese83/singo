@@ -1,0 +1,193 @@
+openapi: 3.0.3
+info:
+  title: Singo Music Bingo - Spotify API Proxy
+  description: |
+    Backend API server for secure Spotify API integration.
+    This server acts as a proxy to handle Spotify API authentication securely,
+    keeping client secrets out of the frontend code.
+    
+    **Security Note:** Never expose `SPOTIFY_CLIENT_SECRET` in frontend code.
+    Always use this backend server for production deployments.
+  version: 1.0.0
+  contact:
+    name: Monarch Labs Inc.
+    url: https://monarch-labs.com
+  license:
+    name: Proprietary
+    url: https://monarch-labs.com
+
+servers:
+  - url: http://localhost:3001
+    description: Local development server
+  - url: https://api.singo.example.com
+    description: Production server (replace with your actual domain)
+
+tags:
+  - name: Spotify
+    description: Spotify API proxy endpoints
+
+paths:
+  /api/spotify/token:
+    get:
+      summary: Get Spotify access token
+      description: |
+        Retrieves a Spotify access token using the Client Credentials flow.
+        This endpoint handles authentication securely on the backend.
+      tags:
+        - Spotify
+      responses:
+        '200':
+          description: Successfully retrieved access token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  access_token:
+                    type: string
+                    description: Spotify API access token
+                    example: "BQC..."
+                  expires_in:
+                    type: integer
+                    description: Token expiration time in seconds
+                    example: 3600
+        '500':
+          description: Server error or Spotify API error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: "Couldn't connect to Spotify. Please check your Spotify settings."
+
+  /api/spotify/playlist/{playlistId}:
+    get:
+      summary: Fetch Spotify playlist data
+      description: |
+        Fetches playlist metadata and all tracks from Spotify API.
+        Automatically handles pagination to retrieve all tracks.
+        Returns data in a format optimized for the Singo Music Bingo app.
+      tags:
+        - Spotify
+      parameters:
+        - name: playlistId
+          in: path
+          required: true
+          description: Spotify playlist ID (extracted from playlist URL)
+          schema:
+            type: string
+            pattern: '^[a-zA-Z0-9]+$'
+          example: "37i9dQZF1DX3WvGXE8FqYX"
+      responses:
+        '200':
+          description: Successfully retrieved playlist data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlaylistResponse'
+              example:
+                name: "80s Rock Hits"
+                songs:
+                  - id: "4uLU6hMCjMI75M1A2tKUQC"
+                    title: "Sweet Child O' Mine"
+                    artist: "Guns N' Roses"
+                  - id: "5coh1WWA9tNTX4vZq7bxCY"
+                    title: "Livin' on a Prayer"
+                    artist: "Bon Jovi"
+        '404':
+          description: Playlist not found or private
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: "This playlist couldn't be found. It might be private, deleted, or the link is incorrect."
+                hint: "Try using Exportify.net to export the playlist, then use 'Paste Playlist' mode instead."
+                playlistId: "37i9dQZF1DX3WvGXE8FqYX"
+        '403':
+          description: Playlist is private or restricted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: "This playlist is private or restricted. Please make it public, or use Exportify.net to copy the songs and use 'Paste Playlist' mode instead."
+                playlistId: "37i9dQZF1DX3WvGXE8FqYX"
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: "Couldn't load the playlist. Please check the link and try again."
+
+components:
+  schemas:
+    Song:
+      type: object
+      required:
+        - id
+        - title
+        - artist
+      properties:
+        id:
+          type: string
+          description: Unique Spotify track ID
+          example: "4uLU6hMCjMI75M1A2tKUQC"
+        title:
+          type: string
+          description: Song title
+          example: "Sweet Child O' Mine"
+        artist:
+          type: string
+          description: Artist name(s), comma-separated if multiple
+          example: "Guns N' Roses"
+
+    PlaylistResponse:
+      type: object
+      required:
+        - name
+        - songs
+      properties:
+        name:
+          type: string
+          description: Playlist name
+          example: "80s Rock Hits"
+        songs:
+          type: array
+          description: Array of songs in the playlist
+          items:
+            $ref: '#/components/schemas/Song'
+          minItems: 1
+
+    Error:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+          description: User-friendly error message
+          example: "Couldn't load the playlist. Please check the link and try again."
+        details:
+          type: object
+          description: Additional error details (for debugging)
+          additionalProperties: true
+        hint:
+          type: string
+          description: Helpful hint for resolving the issue
+          example: "Try using Exportify.net to export the playlist, then use 'Paste Playlist' mode instead."
+        playlistId:
+          type: string
+          description: The playlist ID that failed (if applicable)
+          example: "37i9dQZF1DX3WvGXE8FqYX"
+
+  securitySchemes:
+    None:
+      type: http
+      scheme: none
+      description: No authentication required (backend handles Spotify auth internally)
+
+security: []
+

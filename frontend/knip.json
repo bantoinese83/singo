@@ -1,0 +1,41 @@
+{
+  "$schema": "https://unpkg.com/knip@latest/schema.json",
+  "entry": ["index.html", "index.tsx", "App.tsx", "vite.config.ts"],
+  "project": [
+    "**/*.{ts,tsx}",
+    "!**/*.test.{ts,tsx}",
+    "!**/*.spec.{ts,tsx}",
+    "!node_modules/**",
+    "!dist/**"
+  ],
+  "ignore": [
+    "**/*.config.{js,cjs,mjs}",
+    "**/*.d.ts",
+    "vite.config.ts",
+    "services/spotifyService.ts",
+    "components/AchievementBadge.tsx",
+    "utils/debounce.ts",
+    "utils/cache.ts",
+    "utils/retry.ts",
+    "utils/envValidation.ts"
+  ],
+  "ignoreDependencies": [
+    "@types/node",
+    "@vitejs/plugin-react",
+    "vite",
+    "typescript",
+    "concurrently",
+    "eslint",
+    "prettier",
+    "knip"
+  ],
+  "ignoreBinaries": ["vite", "tsc", "eslint", "prettier", "knip"],
+  "ignoreExportsUsedInFile": true,
+  "ignoreWorkspaces": ["../backend"],
+  "workspaces": {
+    ".": {
+      "entry": ["index.html", "index.tsx", "App.tsx"],
+      "project": ["**/*.{ts,tsx}", "!node_modules/**", "!dist/**", "!backend-example/**"]
+    }
+  }
+}
